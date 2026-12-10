@@ -2,7 +2,7 @@
 
 R code to reproduce the numerical results in
 
-> Roy, V. A geometric approach to informed MCMC sampling. *Journal of the Royal Statistical Society Series B* (accepted).
+> Roy, V. A geometric approach to informed MCMC sampling. *Journal of the Royal Statistical Society Series B* (minor revision invited).
 
 The geometric Metropolis–Hastings algorithms of the paper are implemented in the R package
 [**geommc**](https://CRAN.R-project.org/package=geommc) (version 1.4.0 or later), which is used throughout this
