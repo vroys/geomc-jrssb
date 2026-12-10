@@ -1,0 +1,10 @@
+# R session files
+.Rhistory
+.RData
+.Rproj.user/
+# outputs produced by the scripts
+*.pdf
+*.rds
+example5-logisticregression/germangeommmala.Rdata
+example6-spatialGLMM/poissonlog_*.Rdata
+example7-variableselection/Rsq*.RData
