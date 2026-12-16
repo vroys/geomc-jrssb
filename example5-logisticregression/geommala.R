@@ -195,7 +195,7 @@ initial= mu0
     eps = .5
 a=1
 k=1
-
+ptm=proc.time()
   ginvb_c=sig_f(curr)
   calc=matrix(unlist(lapply(seq(1,k),function(ii) bc(mu_f(curr,ginvb_c),mu_g[seq((ii-1)*dd+1,ii*dd)],h*ginvb_c,sig_g[,seq((ii-1)*dd+1,ii*dd)]))), ncol = 2, byrow = TRUE)
         prod_c=calc[,1]
@@ -217,6 +217,6 @@ k=1
             }
             samps[,i] = curr
         }
-
-        accep.rate=ctr_accep/n_iter
+result=list(samples=t(samps),acceptance.rate=ctr_accep/n_iter)
+tm=proc.time() -ptm
 

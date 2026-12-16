@@ -157,7 +157,7 @@ samp.ap.tar=function(x,kk=1) sq.x*rnorm(1)
 
 ptm=proc.time()
 set.seed(3)
-res=geomc.y.gibbs(initial=c(.05,1.5),n.iter=100000) #works
+res=geomc.y.gibbs(initial=c(.05,1.5),n.iter=100000)
 proc.time() -ptm
 
 #--------------------------------
@@ -181,7 +181,7 @@ geomc.gibbs<-function(initial,n.iter){
     }
 ptm=proc.time()
 set.seed(3)
-res=geomc.gibbs(initial=c(.05,1.5),n.iter=100000) #works
+res=geomc.gibbs(initial=c(.05,1.5),n.iter=100000)
 proc.time() -ptm
 
 

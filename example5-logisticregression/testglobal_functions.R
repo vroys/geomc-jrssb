@@ -14,22 +14,7 @@ ldens_mvnormchol=function(y,mean,chol.sig){
 z = backsolve(chol.sig,y-mean,transpose=TRUE)
 return(-sum(log(diag(chol.sig)))-0.5*sum(z^2)-0.5*pp*log(2 *pi))
 }
-####calculate msjd for MC output## mat is npara times niter matrix
-msejd<-function(mat){
-    if(is.matrix(mat)==FALSE){
-        niter<-length(mat)
-    mat.i.1<-mat[2:niter]
-    mat.i<-mat[1:(niter-1)]
-    dist<-sum((mat.i.1-mat.i)^2)/(niter-1)
-  }
-    else {
-      niter=ncol(mat)
-  mat.i.1<-mat[,2:niter]
-  mat.i<-mat[,1:(niter-1)]
-  dist<-sum((mat.i.1-mat.i)^2)/(niter-1)
-  }
-  return(dist)
-}
+
 ##calculates Bhattacharya coefficient <sqrt(f), sqrt(g) > between f= N_d(mu1, sig1) and g=N_d(mu2, sig2)
  ## exp(-(mu1-mu2)'sig^{-1}(mu1-mu2)/8-.5*(log|sig|-.5(log(|sig1|+log(|sig2|)))))
 #https://en.wikipedia.org/wiki/Bhattacharyya_distance#:~:text=In%20statistics%2C%20the%20Bhattacharyya%20distance,two%20statistical%20samples%20or%20populations.

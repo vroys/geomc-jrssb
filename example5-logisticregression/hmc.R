@@ -89,5 +89,5 @@ run_hmc <- function(n.iter = 5000,
   }
   
   overall_acc_rate <- mean(accept_hist)
-  list(samples = samples,acceptance.rate = overall_acc_rate,accept_hist = accept_hist)
+  list(samples = t(samples),acceptance.rate = overall_acc_rate,accept_hist = accept_hist)
 }

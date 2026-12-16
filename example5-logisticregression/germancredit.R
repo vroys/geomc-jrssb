@@ -1,16 +1,10 @@
 ## Example 5 (Bayesian logistic regression): German Credit data, Tables S6 and S7
 ##
-## NOTE on the format of the Markov chain output. The samplers do not all store the draws in
+## NOTE on the format of the Markov chain output. The samplers store the draws in
 ## the same orientation:
-##   * rows are the iterations (n.iter x p matrix): rw_mc, ind_mc, mixture_mh (../common/) and
-##     geomc() of the geommc package;
-##   * columns are the iterations (p x n.iter matrix): geom_mc (geommc.R), ggeom_mc (gengeommc.R),
-##     mala_mc (mala.R), mmala_mc (mmala.R), run_hmc (hmc.R) and the GMC(MMALA) code (geommala.german.R).
+##   * rows are the iterations (n.iter x p matrix)
 ## The summary code at the end of this file (mESS, ESS, MSJD and autocorrelations) must be
-## applied accordingly, i.e., with samps (or t(samps)) having the iterations in the rows for
-## multiESS(), ess() of each column and geommc:::msejd().
-## The custom samplers used for the paper are given below; several alternative ways of running the
-## geometric chains with the package function geomc() are also included.
+## applied to create the tables in the paper and the supplement.
 ## Run this script with the working directory set to this folder
 ## (example5-logisticregression/), e.g. setwd("path/to/geomc-jrssb/example5-logisticregression").
 
@@ -136,15 +130,14 @@ negd3log_psi=function(beta,j){
 }
 
 ###GMC(RW)
-
 source('geommc.R')
-
 ptm=proc.time()
 set.seed(3)
 result=geom_mc(1,100000,mu0,eps=.5,ind=FALSE,gaus=TRUE,imp=c(FALSE,n.samp=1000,samp.base=FALSE),a=.5,mu_f=mu0,sig_f=sig_f,mu_g=bethat,sig_g=sig_g)
 tm=proc.time() -ptm
 
 ###GMC(ind)
+
 ptm=proc.time()
 set.seed(3)
 result=geom_mc(1,100000,mu0,eps=.5,ind=TRUE,gaus=TRUE,imp=c(FALSE,n.samp=1000,samp.base=FALSE),a=.5,mu_f=bethat,sig_f=sig_f,mu_g=bethat,sig_g=sig_g)
@@ -159,7 +152,11 @@ set.seed(3)
  result=geom_mc(1,100000,mu0,eps=.5,ind=TRUE,gaus=TRUE,imp=c(FALSE,n.samp=1000,samp.base=FALSE),a=.5,mu_f=mu0,sig_f=10^{-6}*diag(21),mu_g=bethat,sig_g=sig.mat)
  tm=proc.time() -ptm
 
-
+ ###HMC
+ source('hmc.R')
+ set.seed(3)
+ result=run_hmc(100000, eps = 0.09, L = 10, beta_init = mu0)
+ 
 ######################################################
 ## MALA
 ######################################################
@@ -183,10 +180,8 @@ result=mmala_mc(100000,mu0,1.2)
 tm=proc.time() -ptm
 
 ##########################################################
-##geometric MALA and geometric MMALA
-source('gengeommc.R')
-
 ##GMC(MALA) sampler
+source('gengeommc.R')
 
 h=0.001;sq.h=sqrt(h)
 mean_base=function(x) x+h*dlog_psi(x)/2
@@ -217,52 +212,40 @@ tm=proc.time() -ptm
 source('geommala.german.R')
 #samps is the 8 by 100000 matrix with MCMC samples
 
-###HMC
-source('hmc.R')
-set.seed(3)
-result=run_hmc(100000, eps = 0.09, L = 10, beta_init = mu0)
 
-
-  samps=result$samples
- tm
-result$acceptance.rate
-rowMeans(samps)
-multiESS(t(samps))
-ess_indmh<-rep(0,d)
-for (j in 1:d){
-  ess_indmh[j]<-ess(samps[j,])
-}
-round(quantile(ess_indmh, c(0,.5,1)))
-multiESS(t(samps))/tm[3]
-round(quantile(ess_indmh/tm[3], c(0,.5,1)))
-round(geommc:::msejd(samps),3)
-ess_indmh
-acf_indmh<-matrix(0,nrow=10,ncol=d)
-for (i in 1:d){
-  acf_indmh[,i]<-acf(samps[i,],plot=F,lag.max=10)$acf[-1]
-}
-acf_indmh
-round(acf(apply(result$samples,2,function(beta) crossprod(X%*%beta)),plot=F,lag.max=10)$acf[-1],3)
-
-
-
-samps=result$samps
+#################To create the tables
 tm
-result$accep.rate
-rowMeans(samps)
-multiESS(t(samps))
+samps=result$samples
+result$acceptance.rate
+colMeans(samps)
+mESS=round(multiESS(samps),0)
+msjd=geommc:::msejd(samps)
 ess_indmh<-rep(0,d)
 for (j in 1:d){
-  ess_indmh[j]<-ess(samps[j,])
+  ess_indmh[j]<-ess(samps[,j])
 }
-round(quantile(ess_indmh, c(0,.5,1)))
-multiESS(t(samps))/tm[3]
-round(quantile(ess_indmh/tm[3], c(0,.5,1)))
-round(geommc:::msejd(samps),3)
-ess_indmh
 acf_indmh<-matrix(0,nrow=10,ncol=d)
 for (i in 1:d){
-  acf_indmh[,i]<-acf(samps[i,],plot=F,lag.max=10)$acf[-1]
+  acf_indmh[,i]<-acf(samps[,i],plot=F,lag.max=10)$acf[-1]
 }
-acf_indmh
-round(acf(apply(result$samps,2,function(beta) crossprod(X%*%beta)),plot=F,lag.max=10)$acf[-1],3)
+quant_ess=quantile(ess_indmh, c(0,.5,1))
+elapsed <- tm[3]
+cat(
+  sprintf(
+    "%.0f & (%s) & %.0f & (%s) & %.3f \\\\",
+    mESS,
+    paste(sprintf("%.0f", quant_ess), collapse = ", "),
+    mESS / elapsed,
+    paste(sprintf("%.0f", quant_ess / elapsed), collapse = ", "),
+    msjd
+  ),
+  "\n",
+  sep = ""
+)
+acf_values <- acf(
+  apply(samps, 1, function(beta) crossprod(X %*% beta)),
+  plot = FALSE,
+  lag.max = 8
+)$acf[-1]
+
+cat(paste(sprintf("%.3f", acf_values), collapse = " & "), " \\\\\n", sep = "")

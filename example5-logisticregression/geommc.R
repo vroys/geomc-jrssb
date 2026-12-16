@@ -55,7 +55,7 @@ if(any(length(sig_f)!=dd^2,(dd==1)*(sig_f<0),(dd>1)*(!is.positive.definite(sig_f
             }
             samps[,i] = curr
         }
-        return(list(samps=samps,accep.rate=ctr_accep/n_iter))
+        return(list(samples=t(samps),acceptance.rate=ctr_accep/n_iter))
     }else{
         prod=calc[,1]
         theta=calc[,2]
@@ -69,7 +69,7 @@ if(any(length(sig_f)!=dd^2,(dd==1)*(sig_f<0),(dd>1)*(!is.positive.definite(sig_f
             }
             samps[,i] = curr
         }
-        return(list(samps=samps,accep.rate=ctr_accep/n_iter))
+        return(list(samples=t(samps),acceptance.rate=ctr_accep/n_iter))
     }
     }else{
   if(!ind){
@@ -91,7 +91,7 @@ if(any(length(sig_f)!=dd^2,(dd==1)*(sig_f<0),(dd>1)*(!is.positive.definite(sig_f
             }
             samps[,i] = curr
         }
-        return(list(samps=samps,accep.rate=ctr_accep/n_iter))
+        return(list(samples=t(samps),acceptance.rate=ctr_accep/n_iter))
     }else{
       calc=matrix(unlist(lapply(seq(1,k),function(ii) bc(mu_f,mu_g[seq((ii-1)*dd+1,ii*dd)],sig_f,sig_g[,seq((ii-1)*dd+1,ii*dd)]))), ncol = 2, byrow = TRUE)
         prod=calc[,1]
@@ -106,7 +106,7 @@ if(any(length(sig_f)!=dd^2,(dd==1)*(sig_f<0),(dd>1)*(!is.positive.definite(sig_f
             }
             samps[,i] = curr
         }
-        return(list(samps=samps,accep.rate=ctr_accep/n_iter))
+        return(list(samples=t(samps),acceptance.rate=ctr_accep/n_iter))
     }
 }
         }

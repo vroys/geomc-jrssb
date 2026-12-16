@@ -26,5 +26,5 @@ if (logr >=0 || log(runif(1)) < logr){
 }
 samps[,i] = curr
 }
-    return(list(samps=samps,accep.rate=ctr_accep/n_iter))
+    return(list(samples=t(samps),acceptance.rate=ctr_accep/n_iter))
 }

@@ -20,45 +20,12 @@ proposal1 <- function(f, g1, g2,eps) {
   0.5*(cos(eps* theta1)^2 * f + sin(eps * theta1)^2*etasq(f,g1,theta1))+0.5*(cos(eps* theta2)^2 * f + sin(eps * theta2)^2*etasq(f,g2,theta2))
 }
 
-# means <- c(0, 10)
-# sds <- c(1, sqrt(2))
-# cate <- rbinom(n=10000, size = 1, prob = 0.5) + 1  # returns 1 or 2
-# imp.samp <- rnorm(10000, mean = means[cate], sd = sds[cate])
-# thetaest =mean(sqrt(dnorm(imp.samp, mean = 5, sd = sqrt(2))/(0.5 * dnorm(imp.samp, mean = 0, sd = 1) +
-#                                                       0.5 * dnorm(imp.samp, mean = 10, sd = sqrt(2))
-# )))
 # Define component densities
 mu_f <- c(0, 0)
 mu_g <- c(10, 10)
 Sigma_f <- diag(2)
 Sigma_g <- 2 * diag(2)
 
-# Define the integrand: sqrt(frw * (0.5f + 0.5g))
-# integrand <- function(x) {
-#   frw <- dmvnorm(x, mean = c(5,5), sigma = Sigma_g)
-#   f1 <- dmvnorm(x, mean = mu_f, sigma = Sigma_f)
-#   g1 <- dmvnorm(x, mean = mu_g, sigma = Sigma_g)
-#   sqrt(frw * (0.5 * f1 + 0.5 * g1))
-# }
-# lower <- c(-10, -10)
-# upper <- c(20, 20)
-# res <- adaptIntegrate(integrand, lowerLimit = lower, upperLimit = upper)
-# thetaest<-acos(pmin(pmax(res$integral,0),1.0))
-# integrandonedim <- function(x) {
-#   frw <- dnorm(x, mean = 5, sd = sqrt(2))
-#   f1 <- dnorm(x, mean = mu_f[1], sd = 1)
-#   g1 <- dnorm(x, mean = mu_g[1], sd = sqrt(2))
-#   sqrt(frw * (0.5 * f1 + 0.5 * g1))
-# }
-# prodn<-integrate(integrandonedim, lower = lower[1], upper= upper[1])$value
-# 
-# etasqn <-function(f, g,theta,prod) {
-#   (g - 2*cos(theta)*sqrt(f*g)*prod+ cos(theta)^2*f )/sin(theta)^2
-# }
-# 
-# proposal2 <- function(f, g,eps) {
-#   cos(eps* thetaest)^2 * f + sin(eps * thetaest)^2*etasqn(f,g,thetaest,prodn)
-# }
 
 proposal3 <- function(f, g,eps) {
   theta<-geommc:::bc(c(5,5),c(0,0),diag(c(2,2)),900*diag(2),T)[,2]
@@ -257,3 +224,4 @@ combined_plot <- p1 + p2 + plot_layout(guides = "collect") & theme(legend.positi
                                                                    legend.title = element_blank())
 # Save combined figure
 ggsave("mixprop.pdf", combined_plot, width = 8, height = 2.8)
+

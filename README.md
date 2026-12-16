@@ -95,13 +95,10 @@ Figure S6 is produced by `proposalplots.R`. The parallel tempering sampler is in
 the same plotting command at the end of `sixmode.R`, applied to different outputs `res` (RW-within-Gibbs,
 GMC(RW)-within-Gibbs and GMC(X_2)-within-Gibbs), as described in the comment above that command.
 
-**Example 5 (logistic regression).** The different Markov chain samplers store their output differently: for some
-of them the **rows** of the output matrix are the iterations of the Markov chain (`rw_mc`, `ind_mc`, `mixture_mh`
-and the package function `geomc`), and for the others the **columns** are the Markov chain realizations
-(`geom_mc`, `ggeom_mc`, `mala_mc`, `mmala_mc`, `run_hmc` and the GMC(MMALA) code in `geommala.R` and
-`geommala.german.R`). The summary code at the end of `logisticcodes.R` and `germancredit.R` (mESS, ESS, MSJD and
-autocorrelations) needs to be run accordingly to obtain the numbers in the tables. The results in the paper are
-obtained with the custom samplers in this folder; `logisticcodes.R` also shows several equivalent ways of running the
+**Example 5 (logistic regression).** The **rows** of the 
+output matrix of the samplers are the iterations of the Markov chain. The summary code at the end of `logisticcodes.R` and `germancredit.R` (mESS, ESS, MSJD and
+autocorrelations) needs to be run to obtain the numbers in the tables. The results in the paper are
+obtained with the samplers in this folder; `logisticcodes.R` also shows several equivalent ways of running the
 geometric chains with the package function `geomc`.
 
 **Example 6 (spatial GLMM).** Each sampler script runs one Markov chain and saves its output as
