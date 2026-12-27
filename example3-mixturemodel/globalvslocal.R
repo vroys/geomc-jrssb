@@ -12,8 +12,8 @@
 ##                                                            mix.wt <- c(.3, .6, .1)
 ## together with the dimension-dependent scaling of the local proposals given in the section
 ## 'Proposal settings' and before 'Run the samplers':
-##   * d = 2 : rw_sig <- 2 * diag(d)          and stepsize <- 2.2 (MALA)
-##   * d = 20: rw_sig <- (1.5 / d) * diag(d)  and stepsize <- 1   (MALA)
+##   * d = 2 : rw_sig <- 2 * diag(d)          and stepsize <- 2.2 (MALA), 1.5 (HMC)
+##   * d = 20: rw_sig <- (1.5 / d) * diag(d)  and stepsize <- 1   (MALA), 0.4 (HMC)
 ## The contour plot (Figure 4) is produced at the end of this script for the d = 2 balanced case.
 ## Figure S6 is produced by proposalplots.R. pt.R contains the parallel tempering sampler.
 ## Run this script with the working directory set to this folder
@@ -28,6 +28,7 @@ source('../common/mala.R')
 source('../common/indmh.R')
 source('../common/mixturemh.R')
 source('pt.R')
+source('hmc.R')
 lse <- function(v) {
   m <- max(v)
   m + log(sum(exp(v - m)))
@@ -147,7 +148,7 @@ if (!use_three_component) {
   Sigmas <- list(diag(d), 2 * diag(d))
   cholS <- lapply(Sigmas, chol)
    mix.wt <- c(0.5, 0.5)
-#  mix.wt <- c(0.2, 0.8)
+ mix.wt <- c(0.2, 0.8)
 } else {
   ## Option B: 3-component target
   
@@ -240,6 +241,14 @@ res_ind <- run_and_time(ind_mc,
                         initial = initial,
                         prop_mean = prop_mean,
                         prop_sig = prop_sig)
+
+
+hmc_step_size <- 1.5        # d = 2;  use 0.4 for d = 20
+set.seed(3)
+res_hmc <- run_and_time(hmc_mc, n.iter = n.iter, initial = initial,
+                        stepsize = hmc_step_size, L = 10,
+                        log.target = log.target, grad.log.target = grad.log.target)
+
 set.seed(3)
 res_mala <- run_and_time(mala_mc,
                          n.iter = n.iter,
@@ -247,6 +256,8 @@ res_mala <- run_and_time(mala_mc,
                          stepsize = stepsize,
                          log.target = log.target,
                          grad.log.target = grad.log.target)
+
+
 set.seed(3)
 res_mix <- run_and_time(mixture_mh,
                         n.iter = n.iter,
@@ -321,6 +332,7 @@ burn <- 1000
 
 sum_rw   <- chain_summary_k(res_rw,   mix.wt, mus, Sigmas, burn = burn)
 sum_ind  <- chain_summary_k(res_ind,  mix.wt, mus, Sigmas, burn = burn)
+sum_hmc <- chain_summary_k(res_hmc, mix.wt, mus, Sigmas, burn = burn)
 sum_mala <- chain_summary_k(res_mala, mix.wt, mus, Sigmas, burn = burn)
 sum_mix  <- chain_summary_k(res_mix,  mix.wt, mus, Sigmas, burn = burn)
 sum_mix_pt1  <- chain_summary_k(res_mix_pt1,  mix.wt, mus, Sigmas, burn = burn)
@@ -335,6 +347,7 @@ sum_pt10 <- chain_summary_k(res_pt10, mix.wt, mus, Sigmas, burn = burn)
 summary_table <- rbind(
   RW_MH = sum_rw,
   IND_MH = sum_ind,
+  HMC = sum_hmc,
   MALA = sum_mala,
   MIXTURE_MH = sum_mix,
   MIXTURE_MH_pt1 = sum_mix_pt1,

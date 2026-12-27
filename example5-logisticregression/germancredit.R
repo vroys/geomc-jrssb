@@ -82,8 +82,9 @@ source('../common/mixturemh.R')
 #p_ind= 0.5 (MMH1),  = 0.1 (MMH2) = 0.9 (MMH3).
 
 set.seed(3)
-result=mixture_mh(100000,initial =mu0,prop_mean =bethat,prop_sig = sig_g, rw_sig =sig_f, p_ind = 0.9)
-
+ptm=proc.time()
+result=mixture_mh(100000,initial =mu0,prop_mean =bethat,prop_sig = sig_g, rw_sig =sig_f, p_ind = 0.5)
+tm=proc.time() -ptm
 
 ## ######################################################
 ##geometric MCMC
@@ -130,32 +131,38 @@ negd3log_psi=function(beta,j){
 }
 
 ###GMC(RW)
-source('geommc.R')
+##reported results for
 ptm=proc.time()
 set.seed(3)
-result=geom_mc(1,100000,mu0,eps=.5,ind=FALSE,gaus=TRUE,imp=c(FALSE,n.samp=1000,samp.base=FALSE),a=.5,mu_f=mu0,sig_f=sig_f,mu_g=bethat,sig_g=sig_g)
+result=geomc(logp=list(log.target = log.target, mean.base = function(x) x, var.base = function(x) sig_f,
+                       mean.ap.tar = list(bethat), var.ap.tar = list(sig_g)),initial=mu0,n.iter=100000)
 tm=proc.time() -ptm
+
 
 ###GMC(ind)
 
 ptm=proc.time()
 set.seed(3)
-result=geom_mc(1,100000,mu0,eps=.5,ind=TRUE,gaus=TRUE,imp=c(FALSE,n.samp=1000,samp.base=FALSE),a=.5,mu_f=bethat,sig_f=sig_f,mu_g=bethat,sig_g=sig_g)
+result=geomc(logp=list(log.target = log.target,mean.base = function(x) mu0, var.base = function(x) sig_f,
+                       mean.ap.tar = list(bethat), var.ap.tar = list(sig_g)),initial=mu0,n.iter=100000,ind=TRUE)
 tm=proc.time() -ptm
 
 ###GMC(ind) f=f_1
 
 dens_f=function(y,x) exp(ldens_mvnorm(y, mu0,10^{-6}*diag(p))) #for indep
-samp_f=function(x) mu0+crossprod(10^{-3}*diag(p),rnorm(length(mu0))) #for ind
- ptm=proc.time()
+
+ptm=proc.time()
 set.seed(3)
- result=geom_mc(1,100000,mu0,eps=.5,ind=TRUE,gaus=TRUE,imp=c(FALSE,n.samp=1000,samp.base=FALSE),a=.5,mu_f=mu0,sig_f=10^{-6}*diag(21),mu_g=bethat,sig_g=sig.mat)
- tm=proc.time() -ptm
+result=geomc(logp=list(log.target = log.target,mean.base = function(x) mu0, var.base = function(x) 10^{-6}*diag(p),
+                       mean.ap.tar = list(bethat), var.ap.tar = list(sig_g)),initial=mu0,n.iter=100000,ind=TRUE)
+tm=proc.time() -ptm
 
  ###HMC
  source('hmc.R')
  set.seed(3)
+ ptm=proc.time()
  result=run_hmc(100000, eps = 0.09, L = 10, beta_init = mu0)
+ tm=proc.time() -ptm
  
 ######################################################
 ## MALA
@@ -165,18 +172,6 @@ source('mala.R')
 ptm=proc.time()
 set.seed(3)
 result=mala_mc(100000,mu0,0.001)
-tm=proc.time() -ptm
-
-
-######################################################
-## MMALA
-######################################################
-
-source('mmala.R')
-
-ptm=proc.time()
-set.seed(3)
-result=mmala_mc(100000,mu0,1.2)
 tm=proc.time() -ptm
 
 ##########################################################
@@ -207,10 +202,22 @@ set.seed(3)
 result=ggeom_mc(1,100000,mu0,eps=.5,ind=FALSE,gaus=TRUE,imp=c(FALSE,n.samp=1000,samp.base=FALSE),a=.5,log_psi=log.target,dens_f=dens_base,samp_f=samp_base,dens_g=dens_ap.tar,samp_g=samp_ap.tar,mu_f=mean_base,sig_f=var_base,mu_g=mean_ap.tar,sig_g=var_ap.tar)
 tm=proc.time() -ptm
 
+######################################################
+## MMALA
+######################################################
+
+source('mmala.R')
+
+ptm=proc.time()
+set.seed(3)
+result=mmala_mc(100000,mu0,.7)
+tm=proc.time() -ptm
+
+
 ##GMC(MMALA) sampler
 
 source('geommala.german.R')
-#samps is the 8 by 100000 matrix with MCMC samples
+#samps is the 100000 by 8 matrix with MCMC samples
 
 
 #################To create the tables

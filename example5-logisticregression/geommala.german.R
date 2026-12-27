@@ -178,7 +178,7 @@ p=length(bethat)
 mu0=rep(0,p)
 dd=length(mu0)
 n_iter = 100000
-h=1.2
+h=.7
 initial= mu0
   ctr_accep =0
   d=dd=length(mu0)
@@ -195,7 +195,7 @@ ptm=proc.time()
         for (i in 1:n_iter) {
           proposed = as.vector(samp_phi(a,curr,prod_c,theta_c,eps,dens_f,dens_g,samp_f,samp_g,ginvb_c))
           ginvb_p=sig_f(proposed)
-          calc=matrix(unlist(lapply(seq(1,k),function(ii) bc(mu_f(proposed,ginvb_p),mu_g[seq((ii-1)*dd+1,ii*dd)],ginvb_p,sig_g[,seq((ii-1)*dd+1,ii*dd)]))), ncol = 2, byrow = TRUE)
+          calc=matrix(unlist(lapply(seq(1,k),function(ii) bc(mu_f(proposed,ginvb_p),mu_g[seq((ii-1)*dd+1,ii*dd)],h*ginvb_p,sig_g[,seq((ii-1)*dd+1,ii*dd)]))), ncol = 2, byrow = TRUE)
           prod_p=calc[,1]
           theta_p=calc[,2]
           #print((1+prod_p^2)/(1-prod_p^2))
@@ -212,4 +212,3 @@ ptm=proc.time()
 tm=proc.time() -ptm
         accep.rate=ctr_accep/n_iter
         result=list(tm=tm,samples = t(samps),acceptance.rate=accep.rate)
-        save(res, file = 'germangeommmala.Rdata')

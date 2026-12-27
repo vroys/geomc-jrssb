@@ -211,16 +211,6 @@ result=mala_mc(100000,mu0,0.01)
 tm=proc.time() -ptm
 
 
-######################################################
-## MMALA
-######################################################
-
-source('mmala.R')
-
-ptm=proc.time()
-set.seed(3)
-result=mmala_mc(100000,mu0,2)
-tm=proc.time() -ptm
 
 ##########################################################
 
@@ -250,7 +240,17 @@ ptm=proc.time()
 set.seed(3)
 result=ggeom_mc(1,100000,mu0,eps=.5,ind=FALSE,gaus=TRUE,imp=c(FALSE,n.samp=1000,samp.base=FALSE),a=.5,log_psi=log.target,dens_f=dens_base,samp_f=samp_base,dens_g=dens_ap.tar,samp_g=samp_ap.tar,mu_f=mean_base,sig_f=var_base,mu_g=mean_ap.tar,sig_g=var_ap.tar)
 tm=proc.time() -ptm
+######################################################
+## MMALA
+######################################################
 
+source('mmala.R')
+
+ptm=proc.time()
+set.seed(3)
+result=mmala_mc(100000,mu0,1.5)
+tm=proc.time() -ptm
+###################################
 ##GMC(MMALA) sampler
 
 source('geommala.R')
