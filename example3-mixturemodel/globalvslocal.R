@@ -13,7 +13,7 @@
 ## together with the dimension-dependent scaling of the local proposals given in the section
 ## 'Proposal settings' and before 'Run the samplers':
 ##   * d = 2 : rw_sig <- 2 * diag(d)          and stepsize <- 2.2 (MALA), 1.5 (HMC)
-##   * d = 20: rw_sig <- (1.5 / d) * diag(d)  and stepsize <- 1   (MALA), 0.4 (HMC)
+##   * d = 20: rw_sig <- (1.5 / d) * diag(d)  and stepsize <- 1   (MALA), 0.45 (HMC)
 ## The contour plot (Figure 4) is produced at the end of this script for the d = 2 balanced case.
 ## Figure S6 is produced by proposalplots.R. pt.R contains the parallel tempering sampler.
 ## Run this script with the working directory set to this folder
@@ -243,7 +243,7 @@ res_ind <- run_and_time(ind_mc,
                         prop_sig = prop_sig)
 
 
-hmc_step_size <- 1.5        # d = 2;  use 0.4 for d = 20
+hmc_step_size <- 1.5        # d = 2;  use 0.45 for d = 20
 set.seed(3)
 res_hmc <- run_and_time(hmc_mc, n.iter = n.iter, initial = initial,
                         stepsize = hmc_step_size, L = 10,
